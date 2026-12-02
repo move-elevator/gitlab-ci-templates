@@ -1,6 +1,6 @@
 # Purpose:
 #   Scan the SBOM of the latest released version for known vulnerabilities within a gitlab schedule.
-#   Checks what was actually shipped, so vulnerabilities disclosed after the release are found.
+#   Checks the dependencies locked in the released version, so vulnerabilities disclosed after the release are found.
 #
 # Dependency:
 #   Job "security:sbom", which publishes the SBOM to the project's Generic Package Registry
