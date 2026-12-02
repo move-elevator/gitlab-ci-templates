@@ -12,8 +12,9 @@
 #     installed from its release archive. SBOM_SYFT_VERSION is the reproducibility anchor.
 #   - Only the two lock file catalogers are enabled, which keeps the result deterministic
 #     and independent of syft's default cataloger selection.
-#   - Dev dependencies are excluded by syft for both ecosystems, so the SBOM describes the
-#     shipped application rather than the build toolchain.
+#   - Dev dependencies are excluded by syft for both ecosystems, so the SBOM describes the locked
+#     production dependencies rather than the build toolchain. It reads the lock files, not the
+#     deployed release. Recheck the exclusion when bumping SBOM_SYFT_VERSION.
 #   - The package registry copy is the durable one, the artifact is only for convenience.
 #     Technical documentation has to be kept for the declared support period (up to 10 years),
 #     so make sure no cleanup policy removes generic packages.

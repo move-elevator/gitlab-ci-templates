@@ -263,12 +263,12 @@ The SBOM is stored as job artifact and published to the project's Generic Packag
 Includes:
 - `security/security-sbom.yaml`
 
-Runs on semantic version tags only, matching the prod deployment. Published as `packages/generic/sbom/<version>/sbom.cdx.json`, where `<version>` is the tag without a leading `v`. Dev dependencies are excluded, so the SBOM describes the shipped application rather than the build toolchain.
+Runs on semantic version tags only, matching the prod deployment. Published as `packages/generic/sbom/<version>/sbom.cdx.json`, where `<version>` is the tag without a leading `v`. Dev dependencies of `composer.lock` and `package-lock.json` are excluded. The SBOM lists the locked production dependencies, not the deployed release.
 
 > [!IMPORTANT]
 > Technical documentation has to be kept for the declared support period. Make sure the project has no cleanup policy that removes generic packages.
 
-Scan the SBOM of the latest released version for known vulnerabilities using [grype](https://github.com/anchore/grype). In contrast to the audit jobs above, it checks what was actually shipped, so vulnerabilities disclosed after the release are found.
+Scan the SBOM of the latest released version for known vulnerabilities using [grype](https://github.com/anchore/grype). In contrast to the audit jobs above, it checks the dependencies locked in the released version, so vulnerabilities disclosed after the release are found.
 
 Includes:
 - `security/security-sbom-scan-scheduled.yaml`
