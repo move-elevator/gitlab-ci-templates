@@ -43,7 +43,8 @@ Tests are split by whether they need a deployed instance: `test.unit` runs right
 Job dependencies:
 
 ```
-build:php -> analyze:php:*, test:php:*, deploy:*, sync:*, security:* (except security:sbom)
+build:php -> analyze:php:*, test:php:*, deploy:feature, deploy:stage, deploy:prod, sync:*, security:* (except security:sbom)
+deploy:feature:rollback, deploy:prod:rollback -> (no needs, install composer dependencies if vendor/ is missing)
 build:node -> analyze:js:lint, analyze:style:lint, analyze:svg:lint, test:typescript:unit, test:feature:playwright
 deploy:feature -> test:feature:http
 deploy:feature -> cache:feature:warmup -> test:feature:codeception, test:feature:playwright
