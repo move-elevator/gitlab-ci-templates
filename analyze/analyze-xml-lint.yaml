@@ -12,7 +12,7 @@ analyze:xml:lint:
   needs:
     - build:php
   script:
-    - apt-get update -qq && apt-get install libxml2-utils -qq
+    - command -v xmllint > /dev/null 2>&1 || apk add --no-cache libxml2-utils
     - composer run lint:xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "web"

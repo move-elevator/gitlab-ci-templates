@@ -38,18 +38,20 @@ Tests are split by whether they need a deployed instance: `test.unit` runs right
 - Feature branch regex: `^(main|feature-.*|[A-Z]{2,}-\d+-.*|[^/]+/.*)$`. Any `prefix/rest` branch matches too, deployer-tools normalizes the slash to a hyphen for the instance name
 - `build` (except the release notes jobs), `analyze` and `test.unit` jobs set `interruptible: true` so a superseded pipeline can be auto-canceled. Deploy, sync, cache and release jobs never do
 - Scheduled jobs require the `SCHEDULE_TASK_NAME` variable to match the job name
-- Feature environments auto-stop after 3 months. `resource_group` prevents concurrent deployments per branch
+- Feature environments auto-stop after 3 months. `resource_group` prevents concurrent deployments per branch. `deploy:stage`, `deploy:prod` and `deploy:prod:rollback` use one fixed group per environment, so a rollback waits for a running deployment
 - Variables set by consuming projects include `SSH_KEY`, `SSH_USER_STAGE`, `SSH_HOST_STAGE`, `SSH_USER_PROD`, `SSH_HOST_PROD`, `SSH_PORT`, `DOMAIN_STAGE`, `DOMAIN_PROD`, `BUILD_COMPOSER_VERSION`, `BUILD_NODE_VERSION`, `PLAYWRIGHT_VERSION`
 
 Job dependencies:
 
 ```
-build:php -> analyze:php:*, test:php:*, deploy:*, sync:*, security:*
+build:php -> analyze:php:*, test:php:*, deploy:feature, deploy:stage, deploy:prod, sync:*, security:* (except security:sbom)
+deploy:feature:rollback, deploy:prod:rollback -> (no needs, install composer dependencies if vendor/ is missing)
 build:node -> analyze:js:lint, analyze:style:lint, analyze:svg:lint, test:typescript:unit, test:feature:playwright
 deploy:feature -> test:feature:http
 deploy:feature -> cache:feature:warmup -> test:feature:codeception, test:feature:playwright
 build:ghost-inspector -> test:feature:ghost-inspector
 deploy:prod -> cache:prod:warmup -> test:prod:*
+deploy:prod -> security:sbom (optional need, tags only)
 build:release-notes -> release (tags only)
 ```
 
