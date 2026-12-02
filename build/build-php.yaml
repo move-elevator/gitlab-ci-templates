@@ -10,10 +10,16 @@ build:php:
         files:
           - composer.lock
       paths:
-        - .composer-cache/
         - vendor/
         - public/
+    - key:
+        prefix: composer-downloads
+        files:
+          - composer.lock
+      paths:
+        - .composer-cache/
   variables:
+    COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.composer-cache
     COMPOSER_INSTALL_OPTIONS: >
           --ignore-platform-reqs --optimize-autoloader --no-ansi --no-interaction
           --no-progress --no-scripts
@@ -23,7 +29,6 @@ build:php:
     # The cache restores public/ over the checkout and its key only changes with composer.lock,
     # so tracked files such as public/.htaccess would otherwise ship from an older commit.
     - if git ls-files --error-unmatch public/ >/dev/null 2>&1; then git checkout HEAD -- public/; fi
-    - composer config -g cache-dir "$(pwd)/.composer-cache"
     - if [ ! -d "vendor" ]; then composer install $COMPOSER_INSTALL_OPTIONS; fi
   artifacts:
     paths:

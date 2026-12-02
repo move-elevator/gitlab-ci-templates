@@ -109,11 +109,31 @@ stages:
 .composer-auth:
   script:
   # projects with private composer repositories expose a token, everywhere else this is a no-op.
+  # The token goes into the global Composer config, a project-level auth file would be rsynced to the host by the deploy jobs.
   # security:npm:check:scheduled references this from the node image, which ships no composer.
   - >
     if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ] && command -v composer > /dev/null 2>&1; then
-      composer config --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
+      composer config -g --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
     fi
+
+#-----------------------------------------------------------------------------------------------------------------------
+# COMPOSER DOWNLOAD CACHE FOR THE PAYLOAD INSTALL
+#-----------------------------------------------------------------------------------------------------------------------
+# deployer-tools with "deploy_payload" runs composer install in the deploy job. build:php fills this cache, a deploy job
+# can read it, see the README. Opt-in on purpose: the restored directory sits in the workspace and recipes that do not
+# exclude .composer-cache from rsync would ship it with every release. It is a separate cache from vendor/, so the
+# deploy job does not restore that archive as well.
+.composer-cache-pull:
+  variables:
+    COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.composer-cache
+  cache:
+    - key:
+        prefix: composer-downloads
+        files:
+          - composer.lock
+      paths:
+        - .composer-cache/
+      policy: pull
 
 #-----------------------------------------------------------------------------------------------------------------------
 # DEPLOYMENT DEPENDENCIES
