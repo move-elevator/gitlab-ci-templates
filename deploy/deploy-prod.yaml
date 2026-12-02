@@ -14,7 +14,7 @@ deploy:prod:
     SSH_PORT: ${SSH_PORT_PROD}
   script:
     - vendor/bin/dep deploy prod $DEPLOYER_CONFIG_ADDITIONAL_OPTION
-    - vendor/bin/dep deploy:prod:notify prod
+    - vendor/bin/dep deploy:prod:notify prod || echo "Notification failed, the deployment itself succeeded"
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
