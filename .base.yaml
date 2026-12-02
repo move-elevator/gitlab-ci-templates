@@ -110,10 +110,28 @@ stages:
   script:
   # projects with private composer repositories expose a token, everywhere else this is a no-op.
   # security:npm:check:scheduled references this from the node image, which ships no composer.
+  # --global keeps the token out of the checkout: deploy jobs rsync the workspace to the host.
   - >
     if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ] && command -v composer > /dev/null 2>&1; then
-      composer config --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
+      composer config --global --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
     fi
+
+#-----------------------------------------------------------------------------------------------------------------------
+# COMPOSER CACHE
+#-----------------------------------------------------------------------------------------------------------------------
+# Read-only counterpart of the cache of build:php, for jobs that run composer install themselves,
+# such as the payload install of deployer-tools' deploy_payload. The variable points composer at it.
+# deployer-tools has to keep .composer-cache/ out of the transfer to the host.
+.composer-cache:
+  variables:
+    COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.composer-cache
+  cache:
+    - key:
+        files:
+          - composer.lock
+      paths:
+        - .composer-cache/
+      policy: pull
 
 #-----------------------------------------------------------------------------------------------------------------------
 # DEPLOYMENT DEPENDENCIES

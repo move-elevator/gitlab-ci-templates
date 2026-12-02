@@ -110,6 +110,12 @@ Includes:
 > [!NOTE]
 > Use this template if the project wants a simple stage deployment and doesn't need an advanced feature branch deployment.
 
+### Deployment payload
+
+With `deploy_payload` enabled in the TYPO3 recipe of deployer-tools, the deploy job runs `composer install` itself to build a copy of the application without dev packages. The feature, stage and prod deploy jobs therefore authenticate with `REGISTRY_ACCESS_TOKEN` for private packages and read the Composer cache of `build:php` (`.composer-cache/`, keyed by `composer.lock`). Projects without `deploy_payload` are not affected.
+
+The workspace `vendor/` of the build keeps its dev packages, because the deploy jobs run `vendor/bin/dep` from it. This needs a deployer-tools version that keeps `.composer-cache/` out of the transfer.
+
 ### Release
 
 Create a GitLab release with release notes.

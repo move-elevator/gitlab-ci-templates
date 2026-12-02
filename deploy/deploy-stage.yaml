@@ -4,6 +4,7 @@
 deploy:stage:
   extends:
     - .ssh
+    - .composer-cache
   needs:
     - build:php
     - build:node
@@ -14,6 +15,7 @@ deploy:stage:
     SSH_PORT: ${SSH_PORT_STAGE}
     STAGE_TARGET_BRANCH: main
   script:
+    - !reference [.composer-auth, script]
     - vendor/bin/dep deploy stage $DEPLOYER_CONFIG_ADDITIONAL_OPTION
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
