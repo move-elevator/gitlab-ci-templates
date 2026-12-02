@@ -9,6 +9,7 @@
 #
 build:ghost-inspector:
   stage: build
+  interruptible: true
   image: ${DEFAULT_IMAGE_BUILD_NODE}
   needs: []
   # an unreachable Ghost Inspector API must not block sync, cleanup or the merge request

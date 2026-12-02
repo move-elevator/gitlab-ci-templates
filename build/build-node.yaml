@@ -8,8 +8,10 @@ build:node:
   image:
     name: ${DEFAULT_IMAGE_BUILD_NODE}
   stage: build
+  interruptible: true
   cache:
     - key:
+        prefix: node-$BUILD_NODE_VERSION
         files:
           - package-lock.json
       paths:
