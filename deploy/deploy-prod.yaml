@@ -8,6 +8,7 @@ deploy:prod:
     - build:php
     - build:node
   stage: deploy.prod
+  resource_group: prod
   variables:
     SSH_USER: ${SSH_USER_PROD}
     SSH_HOST: ${SSH_HOST_PROD}
