@@ -144,6 +144,10 @@ It needs [version-bumper](https://github.com/eliashaeussler/version-bumper) with
 `version-bumper.yaml`, an npm script `changelog`, and a masked, protected `RELEASE_TOKEN`
 variable holding a token with `write_repository` scope.
 
+> [!NOTE]
+> `release:prepare` takes the artifacts of `build:php` and `build:node`, which expire after one day.
+> Press it soon after the pipeline, or rerun the build jobs first.
+
 > [!IMPORTANT]
 > Only users who may push to a protected branch can run manual jobs on it. Protect the default
 > branch and set "Allowed to push and merge" to the people who may release — that, and not the
