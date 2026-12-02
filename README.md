@@ -98,6 +98,20 @@ Includes:
 > [!IMPORTANT]
 > Production deployments are restricted to semver-tagged versions only (e.g. `v1.2.3` or `1.2.3`).
 
+### Payload without dev dependencies
+
+With `set('deploy_payload', true)` ([deployer-tools](https://github.com/move-elevator/deployer-tools/blob/main/docs/TYPO3.md#payload-without-dev-packages)) the feature, stage and prod deploy jobs run `composer install --no-dev` themselves before the transfer. They authenticate with `REGISTRY_ACCESS_TOKEN` like `build:php`, through the global Composer config so the token is not part of the transferred files. The workspace `vendor/` keeps its dev dependencies, because the deploy jobs call `vendor/bin/dep`. Without `deploy_payload` nothing changes functionally.
+
+To reuse the Composer download cache that `build:php` fills whenever it runs `composer install` (a changed `composer.lock` is the first run that warms it), opt in per deploy job in the project:
+
+```yaml
+deploy:prod:
+  variables: !reference [.composer-cache-pull, variables]
+  cache: !reference [.composer-cache-pull, cache]
+```
+
+Opt-in, because the restored `.composer-cache/` lies in the workspace: deployer-tools excludes it from the TYPO3 transfer, other recipes may not. A `cache:` already set on the job is replaced.
+
 ### Stage Deployment
 
 Deployment to staging environment.

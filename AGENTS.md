@@ -14,7 +14,7 @@ include:
 
 ## Structure
 
-- `.base.yaml`: foundation. Default Docker image (`ghcr.io/move-elevator/php8.4-composer:latest`), pipeline variables, stages, and reusable anchors (`.ssh`, `.composer-auth`, `.check-deployment-dependencies`, `.normalize-feature-name`, `.export-environment-url`)
+- `.base.yaml`: foundation. Default Docker image (`ghcr.io/move-elevator/php8.4-composer:latest`), pipeline variables, stages, and reusable anchors (`.ssh`, `.composer-auth`, `.composer-cache-pull`, `.check-deployment-dependencies`, `.normalize-feature-name`, `.export-environment-url`)
 - `build/`: composer install, npm build, release notes
 - `analyze/`: static analysis and linting (PHPStan, Rector, PHP CS Fixer, ESLint, Stylelint, SVGO, yamllint, xmllint, editorconfig, Fluid, TypoScript, composer, content blocks)
 - `deploy/`: feature, stage and prod deployments with rollback and cleanup, using [deployer](https://deployer.org/) and [deployer-tools](https://github.com/move-elevator/deployer-tools)

@@ -13,7 +13,14 @@ build:php:
           - composer.lock
       paths:
         - vendor/
+    - key:
+        prefix: composer-downloads
+        files:
+          - composer.lock
+      paths:
+        - .composer-cache/
   variables:
+    COMPOSER_CACHE_DIR: $CI_PROJECT_DIR/.composer-cache
     COMPOSER_INSTALL_OPTIONS: >
           --ignore-platform-reqs --optimize-autoloader --no-ansi --no-interaction
           --no-progress --no-scripts
