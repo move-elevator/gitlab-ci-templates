@@ -5,8 +5,9 @@
 #   Deployer task "security:check:npm"
 #
 security:npm:check:scheduled:
+  ## the check is a Deployer task that shells out to npm, so the image needs PHP, Composer and Node
   image:
-    name: ${DEFAULT_IMAGE_BUILD_NODE}
+    name: ${DEFAULT_IMAGE_RELEASE_PREPARE}
   stage: security
   dependencies: [ ]
   cache:

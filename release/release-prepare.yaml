@@ -18,10 +18,12 @@
 #                    conventional commits since the last tag. Setting it also overrides the
 #                    "nothing to release" check below, which otherwise ends the job green
 #                    without a release when the branch tip is already the last tag.
-#   RELEASE_DRY_RUN  set to any value to rehearse a release: everything runs, but the two pushes
+#   RELEASE_DRY_RUN  set to any value to rehearse a release: everything runs, but the pushes
 #                    become `git push --dry-run`, so no commit, tag, GitLab Release, notification
 #                    or deployment happens. With it set the job is also offered on non-default
 #                    branches, so a release can be rehearsed without touching the default branch.
+#                    RELEASE_TOKEN is protected, so it is missing there: the push pre-flight is
+#                    skipped and everything before it still runs.
 #
 release:prepare:
   stage: release
@@ -53,7 +55,9 @@ release:prepare:
 
       : "${GITLAB_USER_NAME:?}"
       : "${GITLAB_USER_EMAIL:?}"
-      : "${RELEASE_TOKEN:?masked CI variable holding a token with write_repository scope}"
+      if [ -z "${RELEASE_DRY_RUN:-}" ]; then
+          : "${RELEASE_TOKEN:?masked CI variable holding a token with write_repository scope}"
+      fi
 
       # A dry run may be rehearsed on any branch; a real release only ever comes from the
       # default branch. The rules already enforce this, so this is a second line of defence.
@@ -68,7 +72,9 @@ release:prepare:
       # creator), so the release commit is attributed to whoever pressed the button.
       git config user.name "$GITLAB_USER_NAME"
       git config user.email "$GITLAB_USER_EMAIL"
-      git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      if [ -n "${RELEASE_TOKEN:-}" ]; then
+          git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      fi
 
       git fetch --force --tags origin "$RELEASE_BRANCH"
 
@@ -129,9 +135,13 @@ release:prepare:
           git --no-pager show --stat --format='%H%n%an <%ae>%n%s' HEAD
           echo "--- CHANGELOG.md section that would be published ---"
           git --no-pager show "HEAD:CHANGELOG.md" | sed -n '1,40p'
-          echo "--- push pre-flight (contacts the remote, updates nothing) ---"
-          git push --dry-run origin "HEAD:refs/heads/${RELEASE_BRANCH}"
-          git push --dry-run origin "refs/tags/${TAG}"
+          if [ -n "${RELEASE_TOKEN:-}" ]; then
+              echo "--- push pre-flight (contacts the remote, updates nothing) ---"
+              git push --dry-run origin "HEAD:refs/heads/${RELEASE_BRANCH}"
+              git push --dry-run origin "refs/tags/${TAG}"
+          else
+              echo "--- push pre-flight skipped: RELEASE_TOKEN is not available on this branch ---"
+          fi
           echo "===== DRY RUN complete - no commit, tag, release, notification or deployment ====="
           exit 0
       fi

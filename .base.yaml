@@ -15,12 +15,12 @@ variables:
   PLAYWRIGHT_VERSION: "1.62.1"
   # "auto" runs test:prod:playwright on release tags and fails the pipeline on error, "manual" keeps it optional
   PLAYWRIGHT_PROD_MODE: "manual"
-  # release:prepare needs composer and npm in one image. The Node major is carried by the image
+  # release:prepare and security:npm:check:scheduled need composer and npm in one image. The Node major is carried by the image
   # tag and constrained by the project's package.json "engines"; override both together.
   DEFAULT_IMAGE_RELEASE_PREPARE: "ghcr.io/move-elevator/php8.5-composer-node24:latest"
   # asset link shown on the GitLab Release page
-  RELEASE_ASSET_LINK_NAME: "Container Image $CI_COMMIT_TAG"
-  RELEASE_ASSET_LINK_URL: "https://$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHA"
+  RELEASE_ASSET_LINK_NAME: "Package Registry"
+  RELEASE_ASSET_LINK_URL: "$CI_PROJECT_URL/-/packages"
   # Ghost Inspector tests run with @move-elevator/recorded-test-runner. The browser image has to match
   # the Playwright version that runner release depends on, so both are pinned and bumped together.
   GI_RUNNER_VERSION: "1.0.0"
@@ -96,7 +96,6 @@ stages:
           ssh-keyscan -p ${SSH_PORT} "$host" >> ~/.ssh/known_hosts || true;
         fi;
       done
-    - echo "${SSH_HOST}" >> /etc/hosts
     - >
       echo -e "Host *\n\tStrictHostKeyChecking yes\n\tUserKnownHostsFile=~/.ssh/known_hosts\n\n" \
       > ~/.ssh/config
@@ -110,9 +109,8 @@ stages:
   script:
   # projects with private composer repositories expose a token, everywhere else this is a no-op.
   # The token goes into the global Composer config, a project-level auth file would be rsynced to the host by the deploy jobs.
-  # security:npm:check:scheduled references this from the node image, which ships no composer.
   - >
-    if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ] && command -v composer > /dev/null 2>&1; then
+    if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ]; then
       composer config -g --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
     fi
 

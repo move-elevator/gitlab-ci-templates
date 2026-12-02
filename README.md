@@ -139,8 +139,8 @@ The release notes come from one of two mutually exclusive templates — include 
   `CHANGELOG.md`. Use this one for projects whose changelog is generated from conventional
   commits, which the GitLab API does not understand.
 
-The asset link on the release page defaults to the project's container image and is overridden
-with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
+The asset link on the release page defaults to the project's package registry, where `security:sbom`
+publishes the SBOM when it is included, and is overridden with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
 
 #### Automated releases
 
@@ -158,6 +158,10 @@ It needs [version-bumper](https://github.com/eliashaeussler/version-bumper) with
 `version-bumper.yaml`, an npm script `changelog`, and a masked, protected `RELEASE_TOKEN`
 variable holding a token with `write_repository` scope.
 
+> [!NOTE]
+> `release:prepare` takes the artifacts of `build:php` and `build:node`, which expire after one day.
+> Press it soon after the pipeline, or rerun the build jobs first.
+
 > [!IMPORTANT]
 > Only users who may push to a protected branch can run manual jobs on it. Protect the default
 > branch and set "Allowed to push and merge" to the people who may release — that, and not the
@@ -171,7 +175,7 @@ variable holding a token with `write_repository` scope.
 > [!NOTE]
 > Set `RELEASE_DRY_RUN` to any value when starting the job to rehearse a release: everything
 > runs, but both pushes become `git push --dry-run`. With it set the job is also offered on
-> non-default branches.
+> non-default branches, where the protected `RELEASE_TOKEN` is missing and the push pre-flight is skipped.
 
 ### Testing
 

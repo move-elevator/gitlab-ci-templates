@@ -8,15 +8,9 @@ analyze:svg:lint:
   image:
     name: ${DEFAULT_IMAGE_BUILD_NODE}
   stage: analyze
+  interruptible: true
   needs:
     - build:node
-  dependencies:
-    - build:node
-  artifacts:
-    reports: { }
-    paths:
-      - node_modules/
-    expire_in: 1 day
   script:
     - npm run lint:svg
   rules:

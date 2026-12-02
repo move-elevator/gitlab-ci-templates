@@ -8,6 +8,7 @@ test:typescript:unit:
   image:
     name: ${DEFAULT_IMAGE_BUILD_NODE}
   stage: test.unit
+  interruptible: true
   needs:
     - build:node
   script:

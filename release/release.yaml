@@ -1,10 +1,10 @@
 # Purpose:
-#   Create a release in GitLab using the release-cli.
-#   https://about.gitlab.com/blog/tutorial-automated-release-and-release-notes-with-gitlab/
+#   Create a release in GitLab using the GitLab CLI (glab).
+#   https://docs.gitlab.com/ci/yaml/#release
 #
 release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/cli:latest
   needs:
     - job: build:release-notes
       artifacts: true
