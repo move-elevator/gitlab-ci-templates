@@ -15,7 +15,7 @@ variables:
   PLAYWRIGHT_VERSION: "1.62.1"
   # "auto" runs test:prod:playwright on release tags and fails the pipeline on error, "manual" keeps it optional
   PLAYWRIGHT_PROD_MODE: "manual"
-  # release:prepare needs composer and npm in one image. The Node major is carried by the image
+  # release:prepare and security:npm:check:scheduled need composer and npm in one image. The Node major is carried by the image
   # tag and constrained by the project's package.json "engines"; override both together.
   DEFAULT_IMAGE_RELEASE_PREPARE: "ghcr.io/move-elevator/php8.5-composer-node24:latest"
   # asset link shown on the GitLab Release page
@@ -109,9 +109,8 @@ stages:
 .composer-auth:
   script:
   # projects with private composer repositories expose a token, everywhere else this is a no-op.
-  # security:npm:check:scheduled references this from the node image, which ships no composer.
   - >
-    if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ] && command -v composer > /dev/null 2>&1; then
+    if [ -n "${REGISTRY_ACCESS_TOKEN:-}" ]; then
       composer config --auth gitlab-token.gitlab.com "$REGISTRY_ACCESS_TOKEN";
     fi
 
