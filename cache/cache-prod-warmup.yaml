@@ -15,7 +15,7 @@ cache:prod:warmup:
     - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "pipeline" || $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
     - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
-      when: always
+      when: on_success
     - when: never
   variables:
     SSH_USER: ${SSH_USER_PROD}
