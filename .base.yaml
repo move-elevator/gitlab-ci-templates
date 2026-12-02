@@ -96,7 +96,6 @@ stages:
           ssh-keyscan -p ${SSH_PORT} "$host" >> ~/.ssh/known_hosts || true;
         fi;
       done
-    - echo "${SSH_HOST}" >> /etc/hosts
     - >
       echo -e "Host *\n\tStrictHostKeyChecking yes\n\tUserKnownHostsFile=~/.ssh/known_hosts\n\n" \
       > ~/.ssh/config
