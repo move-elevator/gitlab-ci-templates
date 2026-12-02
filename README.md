@@ -125,8 +125,8 @@ The release notes come from one of two mutually exclusive templates — include 
   `CHANGELOG.md`. Use this one for projects whose changelog is generated from conventional
   commits, which the GitLab API does not understand.
 
-The asset link on the release page defaults to the project's container image and is overridden
-with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
+The asset link on the release page defaults to the project's package registry, where `security:sbom`
+publishes the SBOM, and is overridden with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
 
 #### Automated releases
 

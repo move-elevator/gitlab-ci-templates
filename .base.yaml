@@ -19,8 +19,8 @@ variables:
   # tag and constrained by the project's package.json "engines"; override both together.
   DEFAULT_IMAGE_RELEASE_PREPARE: "ghcr.io/move-elevator/php8.5-composer-node24:latest"
   # asset link shown on the GitLab Release page
-  RELEASE_ASSET_LINK_NAME: "Container Image $CI_COMMIT_TAG"
-  RELEASE_ASSET_LINK_URL: "https://$CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG:$CI_COMMIT_SHA"
+  RELEASE_ASSET_LINK_NAME: "Package Registry"
+  RELEASE_ASSET_LINK_URL: "$CI_PROJECT_URL/-/packages"
   # Ghost Inspector tests run with @move-elevator/recorded-test-runner. The browser image has to match
   # the Playwright version that runner release depends on, so both are pinned and bumped together.
   GI_RUNNER_VERSION: "1.0.0"
