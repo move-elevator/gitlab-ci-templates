@@ -11,4 +11,4 @@ deploy:feature:cleanup:downstream:
     - when: never
   script:
     - !reference [.check-deployment-dependencies, script]
-    - vendor/bin/dep feature:stop stage --feature=$UPSTREAM_BRANCH $DEPLOYER_CONFIG_ADDITIONAL_OPTION
+    - vendor/bin/dep feature:stop stage --feature="$UPSTREAM_BRANCH" $DEPLOYER_CONFIG_ADDITIONAL_OPTION
