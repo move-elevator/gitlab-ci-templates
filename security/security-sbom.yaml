@@ -22,7 +22,10 @@ security:sbom:
   image:
     name: alpine:latest
   stage: security
-  dependencies: [ ]
+  needs:
+    - job: deploy:prod
+      optional: true
+      artifacts: false
   variables:
     GIT_STRATEGY: fetch
     SBOM_SYFT_VERSION: "1.51.0"

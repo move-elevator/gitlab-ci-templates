@@ -8,6 +8,7 @@ deploy:stage:
     - build:php
     - build:node
   stage: deploy.stage
+  resource_group: stage
   variables:
     SSH_USER: ${SSH_USER_STAGE}
     SSH_HOST: ${SSH_HOST_STAGE}
@@ -21,7 +22,7 @@ deploy:stage:
     - if: $CI_PIPELINE_SOURCE == "pipeline"
       when: never
     - if: $CI_COMMIT_REF_NAME == $STAGE_TARGET_BRANCH
-      when: always
+      when: on_success
     - when: never
   environment:
     name: stage

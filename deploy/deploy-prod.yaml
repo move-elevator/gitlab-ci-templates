@@ -8,20 +8,21 @@ deploy:prod:
     - build:php
     - build:node
   stage: deploy.prod
+  resource_group: prod
   variables:
     SSH_USER: ${SSH_USER_PROD}
     SSH_HOST: ${SSH_HOST_PROD}
     SSH_PORT: ${SSH_PORT_PROD}
   script:
     - vendor/bin/dep deploy prod $DEPLOYER_CONFIG_ADDITIONAL_OPTION
-    - vendor/bin/dep deploy:prod:notify prod
+    - vendor/bin/dep deploy:prod:notify prod || echo "Notification failed, the deployment itself succeeded"
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - if: $CI_PIPELINE_SOURCE == "pipeline"
       when: never
     - if: $CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/
-      when: always
+      when: on_success
     - when: never
   environment:
     name: prod
