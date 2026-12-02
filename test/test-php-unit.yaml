@@ -7,6 +7,7 @@
 test:php:unit:
   # runs on the default image instead of the composer image, the tests execute project code and need its extensions
   stage: test.unit
+  interruptible: true
   needs:
     - build:php
   script:

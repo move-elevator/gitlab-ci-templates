@@ -8,6 +8,7 @@ analyze:fluid:lint:
   image:
     name: ${DEFAULT_IMAGE_BUILD_COMPOSER}
   stage: analyze
+  interruptible: true
   needs:
     - build:php
   script:
