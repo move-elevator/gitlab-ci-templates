@@ -18,7 +18,7 @@
 #                    conventional commits since the last tag. Setting it also overrides the
 #                    "nothing to release" check below, which otherwise ends the job green
 #                    without a release when the branch tip is already the last tag.
-#   RELEASE_DRY_RUN  set to any value to rehearse a release: everything runs, but the two pushes
+#   RELEASE_DRY_RUN  set to any value to rehearse a release: everything runs, but the pushes
 #                    become `git push --dry-run`, so no commit, tag, GitLab Release, notification
 #                    or deployment happens. With it set the job is also offered on non-default
 #                    branches, so a release can be rehearsed without touching the default branch.

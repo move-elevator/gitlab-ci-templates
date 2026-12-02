@@ -126,7 +126,7 @@ The release notes come from one of two mutually exclusive templates — include 
   commits, which the GitLab API does not understand.
 
 The asset link on the release page defaults to the project's package registry, where `security:sbom`
-publishes the SBOM, and is overridden with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
+publishes the SBOM when it is included, and is overridden with `RELEASE_ASSET_LINK_NAME` and `RELEASE_ASSET_LINK_URL`.
 
 #### Automated releases
 
@@ -157,7 +157,7 @@ variable holding a token with `write_repository` scope.
 > [!NOTE]
 > Set `RELEASE_DRY_RUN` to any value when starting the job to rehearse a release: everything
 > runs, but both pushes become `git push --dry-run`. With it set the job is also offered on
-> non-default branches.
+> non-default branches, where the protected `RELEASE_TOKEN` is missing and the push pre-flight is skipped.
 
 ### Testing
 
