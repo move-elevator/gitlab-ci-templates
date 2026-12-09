@@ -1,0 +1,43 @@
+# Purpose:
+#   Test prod with playwright periodically within a gitlab schedule
+#
+# Dependency:
+#   Npm package "@playwright/test" in the version of PLAYWRIGHT_VERSION and a npm script "test:e2e"
+#   The playwright config reads the target from process.env.BASE_URL
+#   A pipeline schedule with the variable SCHEDULE_TASK_NAME set to "test:prod:playwright:scheduled"
+#
+# Notes:
+#   A failed run is easily missed in the schedule owner's failed pipeline notification, so it also
+#   posts to MS Teams when DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK (a workflows webhook) is set.
+#   DEPLOYER_CONFIG_NOTIFICATION_MUTE silences it. The message is built with printf, so the job
+#   needs nothing beyond curl.
+#
+test:prod:playwright:scheduled:
+  image:
+    name: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble
+  stage: test.e2e.prod
+  # a schedule runs no deployment, so there is no warmup and no build artifact to wait for
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_JOB_NAME == $SCHEDULE_TASK_NAME
+      when: always
+    - when: never
+  variables:
+    BASE_URL: https://$DOMAIN_PROD/
+  script:
+    - echo -e "\e[33mRunning Playwright tests on $BASE_URL\e[0m"
+    - npm ci
+    - npm run test:e2e
+  after_script:
+    - |
+      if [ "${CI_JOB_STATUS}" = "failed" ] && [ -n "${DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK}" ] && [ -z "${DEPLOYER_CONFIG_NOTIFICATION_MUTE}" ]; then
+        printf '{"type":"message","attachments":[{"contentType":"application/vnd.microsoft.card.adaptive","contentUrl":null,"content":{"$schema":"http://adaptivecards.io/schemas/adaptive-card.json","type":"AdaptiveCard","version":"1.4","msTeams":{"width":"full"},"body":[{"type":"TextBlock","text":"Die Playwright-Tests auf Prod von **%s** sind fehlgeschlagen. [Job öffnen](%s)","size":"medium","wrap":true}]}}]}' "${CI_PROJECT_PATH}" "${CI_JOB_URL}" \
+          | curl --fail --show-error --silent --max-time 10 --header "Content-Type: application/json" --data @- "${DEPLOYER_CONFIG_NOTIFICATION_MSTEAMS_WEBHOOK}" \
+          || echo "Teams notification could not be sent"
+      fi
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 1 day
