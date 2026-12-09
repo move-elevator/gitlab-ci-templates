@@ -20,7 +20,7 @@ include:
 - `deploy/`: feature, stage and prod deployments with rollback and cleanup, using [deployer](https://deployer.org/) and [deployer-tools](https://github.com/move-elevator/deployer-tools)
 - `sync/`: database and file sync to feature environments
 - `cache/`: cache warmup after deploy
-- `test/`: unit and functional tests without a deployed instance (PHPUnit, TypeScript) and post-deployment E2E tests (Codeception, HTTP client, Playwright, Ghost Inspector via `@move-elevator/recorded-test-runner`)
+- `test/`: unit and functional tests without a deployed instance (PHPUnit, TypeScript) and post-deployment E2E tests (Codeception, HTTP client, Playwright, Ghost Inspector via `@move-elevator/recorded-test-runner`), plus a scheduled prod Playwright run
 - `release/`: release preparation and GitLab release creation on version tags
 - `security/`: scheduled dependency audits and SBOM
 - `.github/workflows/cgl.yml`: CI for this repository
@@ -34,7 +34,7 @@ Tests are split by whether they need a deployed instance: `test.unit` runs right
 
 - One YAML file per CI job, named `{stage}-{environment}-{tool}.yaml`. Job names are colon-separated, for example `deploy:feature:cleanup`
 - Reusable configuration lives in `.base.yaml` as anchors and is used via `extends` or `!reference`
-- Most jobs share one rule pattern: `$CI_PIPELINE_SOURCE == "web"` always runs, tags, schedules, downstream pipelines and merge requests are skipped (except release, security and cleanup jobs), then branch and file-change conditions apply, and the default is to run
+- Most jobs share one rule pattern: `$CI_PIPELINE_SOURCE == "web"` always runs, tags, schedules, downstream pipelines and merge requests are skipped (except release, security, cleanup and scheduled jobs), then branch and file-change conditions apply, and the default is to run
 - Feature branch regex: `^(main|feature-.*|[A-Z]{2,}-\d+-.*|[^/]+/.*)$`. Any `prefix/rest` branch matches too, deployer-tools normalizes the slash to a hyphen for the instance name
 - `build` (except the release notes jobs), `analyze` and `test.unit` jobs set `interruptible: true` so a superseded pipeline can be auto-canceled. Deploy, sync, cache and release jobs never do
 - Scheduled jobs require the `SCHEDULE_TASK_NAME` variable to match the job name
@@ -50,7 +50,8 @@ build:node -> analyze:js:lint, analyze:style:lint, analyze:svg:lint, test:typesc
 deploy:feature -> test:feature:http
 deploy:feature -> cache:feature:warmup -> test:feature:codeception, test:feature:playwright
 build:ghost-inspector -> test:feature:ghost-inspector
-deploy:prod -> cache:prod:warmup -> test:prod:*
+deploy:prod -> cache:prod:warmup -> test:prod:* (except test:prod:playwright:scheduled)
+test:prod:playwright:scheduled -> (no needs, schedule only)
 deploy:prod -> security:sbom (optional need, tags only)
 build:release-notes -> release (tags only)
 ```
